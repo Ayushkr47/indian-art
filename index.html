@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian Art History — Interactive Timeline & Geospatial Atlas</title>
+  <meta name="description" content="An interactive timeline and geospatial map exploring pivotal periods, sculptures, murals, and painting traditions of Indian Art History. Prepared by Ayush Kashyap, Parishrut Singh, and Sai Harshith Moluguri for CLA-I Assignment (CO1).">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for Geospatial Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Heritage Ribbon -->
+  <div class="top-ribbon">
+    <div class="container ribbon-inner">
+      <span class="ribbon-badge"><i data-lucide="award"></i> CLA-I Assignment • Course Outcome 1 (CO1)</span>
+      <span class="ribbon-team">Authors: <strong>Ayush Kashyap</strong> • <strong>Parishrut Singh</strong> • <strong>Sai Harshith Moluguri</strong></span>
+    </div>
+  </div>
+
+  <!-- Header / Hero Section -->
+  <header class="hero-header" id="hero">
+    <div class="header-overlay"></div>
+    <div class="container hero-content">
+      <div class="hero-badge-wrap">
+        <span class="hero-pill"><i data-lucide="compass"></i> Comprehensive Interactive Heritage Portal</span>
+        <button id="themeToggleBtn" class="theme-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <i data-lucide="moon" id="themeIcon"></i>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+
+      <h1 class="hero-title">Indian Art History</h1>
+      <p class="hero-subtitle">An Interactive Timeline & Geospatial Atlas Across Millennia</p>
+      
+      <p class="hero-lead">
+        Explore the profound evolution of the Indian subcontinent’s artistic genius—from bronze casting of the Indus Valley and sacred murals of Ajanta to the celestial symmetry of Chola bronzes and intricate folk traditions.
+      </p>
+
+      <!-- Navigation Tabs -->
+      <nav class="view-tabs" aria-label="Navigation Sections">
+        <button class="tab-btn active" data-tab="timelineView">
+          <i data-lucide="clock"></i>
+          <span>Chronological Timeline</span>
+          <span class="tab-count" id="timelineCount">10</span>
+        </button>
+        <button class="tab-btn" data-tab="mapView">
+          <i data-lucide="map-pin"></i>
+          <span>Geospatial Map</span>
+          <span class="tab-count" id="mapCount">10</span>
+        </button>
+        <button class="tab-btn" data-tab="compareView">
+          <i data-lucide="columns-3"></i>
+          <span>Epochs & Traditions</span>
+        </button>
+        <button class="tab-btn" data-tab="authorsSection" id="tabAuthorsBtn">
+          <i data-lucide="users"></i>
+          <span>Project Authors</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container main-layout">
+    
+    <!-- ==================== VIEW 1: TIMELINE ==================== -->
+    <section id="timelineView" class="view-panel active">
+      <!-- Search and Filter Bar -->
+      <div class="filter-card">
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, period, location, technique, or tag..." aria-label="Search artifacts">
+          <button id="clearSearchBtn" class="clear-btn" style="display:none;" title="Clear search"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="filters-row">
+          <div class="filter-group">
+            <label for="periodFilter"><i data-lucide="calendar"></i> Era / Period:</label>
+            <select id="periodFilter">
+              <option value="all">All Eras (2500 BCE – 20th c.)</option>
+              <option value="ancient">Ancient & Harappan (c. 2500 – 300 BCE)</option>
+              <option value="classical">Classical & Cave Era (c. 2nd c. BCE – 8th c. CE)</option>
+              <option value="medieval">Medieval Temple & Bronze (9th – 15th c. CE)</option>
+              <option value="miniature">Court & Manuscript Era (16th – 19th c. CE)</option>
+              <option value="folk">Folk, Indigenous & Tribal (Timeless / 18th–20th c.)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="typeFilter"><i data-lucide="palette"></i> Medium / Art Form:</label>
+            <select id="typeFilter">
+              <option value="all">All Mediums & Forms</option>
+              <option value="Sculpture">Bronze & Stone Sculpture</option>
+              <option value="Painting">Murals & Manuscript Painting</option>
+              <option value="Folk">Folk & Tribal Traditions</option>
+              <option value="Architecture">Rock-Cut Architecture</option>
+            </select>
+          </div>
+
+          <div class="filter-stats" id="filterStats">
+            Showing all <strong>10</strong> historical traditions
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline Container -->
+      <div class="timeline-wrapper">
+        <div class="timeline-line"></div>
+        <div class="timeline-cards" id="timelineList">
+          <!-- Dynamic cards inserted here by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: GEOSPATIAL MAP ==================== -->
+    <section id="mapView" class="view-panel">
+      <div class="map-card-container">
+        <div class="map-header">
+          <div>
+            <h2 class="section-title"><i data-lucide="map"></i> Geospatial Atlas of Indian Masterpieces</h2>
+            <p class="section-desc">Interactive geographic distribution of prominent archaeological sites, temple ateliers, royal courts, and folk art hubs.</p>
+          </div>
+          <div class="map-quick-filters" id="mapQuickFilters">
+            <button class="chip active" data-map-filter="all">All Sites</button>
+            <button class="chip" data-map-filter="Maharashtra">Maharashtra</button>
+            <button class="chip" data-map-filter="Tamil Nadu">Tamil Nadu</button>
+            <button class="chip" data-map-filter="Madhya Pradesh">Madhya Pradesh</button>
+            <button class="chip" data-map-filter="Bihar">Bihar</button>
+            <button class="chip" data-map-filter="Odisha">Odisha</button>
+            <button class="chip" data-map-filter="Rajasthan">Rajasthan</button>
+            <button class="chip" data-map-filter="Sindh">Sindh (Indus)</button>
+          </div>
+        </div>
+
+        <div id="map" class="interactive-map" aria-label="Interactive Map of India Art Centers"></div>
+        
+        <div class="map-bottom-bar">
+          <div class="map-hint">
+            <i data-lucide="mouse-pointer-click"></i> <strong>Tip:</strong> Click any pin to inspect the art movement, historical significance, or directly jump to its timeline analysis.
+          </div>
+          <button id="resetMapBtn" class="secondary-btn"><i data-lucide="refresh-cw"></i> Reset Map View</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: EPOCHS & TRADITIONS ==================== -->
+    <section id="compareView" class="view-panel">
+      <div class="traditions-header">
+        <h2 class="section-title"><i data-lucide="layers"></i> Major Epochs, Techniques & Stylistic Pillars</h2>
+        <p class="section-desc">Comparative analysis of techniques, cultural patronage, and spiritual symbolism that defined Indian art history.</p>
+      </div>
+
+      <div class="traditions-grid">
+        <article class="tradition-card">
+          <div class="tradition-pill bronze">Metallurgy</div>
+          <h3>Lost-Wax Casting (Cire Perdue)</h3>
+          <p class="tradition-period">2500 BCE (Mohenjo-daro) to 11th c. CE (Chola Empire)</p>
+          <p class="tradition-text">
+            From the poise of the Harappan Dancing Girl to the cosmic rhythm of the Chola Nataraja, Indian masters perfected lost-wax bronze casting over 3,500 years. Chola bronzes combined strict iconometric canons (Shilpa Shastras) with fluid kinetic grace.
+          </p>
+          <ul class="tradition-highlights">
+            <li><strong>Key Examples:</strong> Mohenjo-daro Dancing Girl, Chola Nataraja, Sultanganj Buddha</li>
+            <li><strong>Material:</strong> <em>Panchaloha</em> (sacred 5-metal alloy) & Bronze</li>
+          </ul>
+        </article>
+
+        <article class="tradition-card">
+          <div class="tradition-pill fresco">Mural & Rock-cut</div>
+          <h3>Fresco-Secco & Sacred Caves</h3>
+          <p class="tradition-period">2nd c. BCE – 8th c. CE (Ajanta, Ellora, Bagh, Sittanavasal)</p>
+          <p class="tradition-text">
+            Rock-cut sanctuaries sculpted directly out of basalt cliffs. At Ajanta, narrative murals were executed on clay-cowdung plaster with natural mineral pigments, capturing emotions, flowing drapery, and compassionate Bodhisattvas.
+          </p>
+          <ul class="tradition-highlights">
+            <li><strong>Key Examples:</strong> Padmapani Bodhisattva (Cave 1), Kailash Temple (Ellora)</li>
+            <li><strong>Medium:</strong> Mineral pigments (Lapis, yellow ochre, green terre-verte)</li>
+          </ul>
+        </article>
+
+        <article class="tradition-card">
+          <div class="tradition-pill miniature">Miniature & Court</div>
+          <h3>Manuscript & Miniature Schools</h3>
+          <p class="tradition-period">16th – 19th c. CE (Mughal, Rajasthani, Pahari)</p>
+          <p class="tradition-text">
+            Marked by exquisite delicacy, squirrel-hair brush precision, and cross-cultural synthesis. Mughal court ateliers emphasized realism and historical documentation, while Rajasthani and Pahari courts celebrated lyrical devotion (Bhakti) and Ragamalas.
+          </p>
+          <ul class="tradition-highlights">
+            <li><strong>Key Examples:</strong> Akbarnama, Mewar & Kishangarh Radha, Ragamala series</li>
+            <li><strong>Technique:</strong> Burnished handmade wasli paper with gold leaf</li>
+          </ul>
+        </article>
+
+        <article class="tradition-card">
+          <div class="tradition-pill folk">Folk & Tribal</div>
+          <h3>Indigenous & Ritual Storytelling</h3>
+          <p class="tradition-period">Ancient origins living into contemporary times</p>
+          <p class="tradition-text">
+            Rooted in communal life, spiritual protection, and reverence for nature. Madhubani women decorated domestic ritual chambers with sacred flora and fauna, while Warli tribes used elemental geometric figures to celebrate harvest cycles and communal dance.
+          </p>
+          <ul class="tradition-highlights">
+            <li><strong>Key Examples:</strong> Mithila (Madhubani), Warli geometric wall art, Odisha Pattachitra</li>
+            <li><strong>Visual Language:</strong> Twig and bamboo brushes, rice paste, natural plant dyes</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== AUTHORS & PROJECT CONTRIBUTORS (AT THE VERY END) ==================== -->
+  <section class="authors-section-last" id="authorsSection">
+    <div class="container">
+      <div class="authors-section-header">
+        <span class="authors-badge"><i data-lucide="award"></i> CLA-I Assignment • Course Outcome 1 (CO1)</span>
+        <h2 class="authors-main-title">Project Authors & Curation Team</h2>
+        <p class="authors-subtitle">
+          An academic research synthesis of Indian Art History across chronological epochs and geospatial centers.
+        </p>
+      </div>
+
+      <div class="authors-grid-large">
+        <!-- Author 1: Ayush Kashyap -->
+        <div class="author-card-large">
+          <div class="author-avatar-large">AK</div>
+          <div class="author-content-large">
+            <h3 class="author-card-name">Ayush Kashyap</h3>
+            <span class="author-card-role">Research & Historical Conceptualization</span>
+            <p class="author-card-bio">
+              Led the historical periodization and literature review on Harappan metallurgy, classical Buddhist iconography, and philosophical frameworks underlying Indian art forms.
+            </p>
+            <div class="author-card-tags">
+              <span class="author-pill"><i data-lucide="check-circle-2"></i> Indus & Classical Studies</span>
+              <span class="author-pill"><i data-lucide="check-circle-2"></i> CO1 Curation</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Author 2: Parishrut Singh -->
+        <div class="author-card-large">
+          <div class="author-avatar-large">PS</div>
+          <div class="author-content-large">
+            <h3 class="author-card-name">Parishrut Singh</h3>
+            <span class="author-card-role">Art Documentation & Aesthetic Lead</span>
+            <p class="author-card-bio">
+              Curated the visual artifact representations, why-it-matters critical commentary, stylistic analysis of miniature schools (Mughal & Rajasthani), and sculpture traditions.
+            </p>
+            <div class="author-card-tags">
+              <span class="author-pill"><i data-lucide="check-circle-2"></i> Visual Stylistics</span>
+              <span class="author-pill"><i data-lucide="check-circle-2"></i> Medieval Bronzes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Author 3: Sai Harshith Moluguri -->
+        <div class="author-card-large">
+          <div class="author-avatar-large">SH</div>
+          <div class="author-content-large">
+            <h3 class="author-card-name">Sai Harshith Moluguri</h3>
+            <span class="author-card-role">Geospatial Cartography & Architecture</span>
+            <p class="author-card-bio">
+              Spearheaded geospatial coordinate mapping, spatial distribution analysis across Indian states, interactive Leaflet integration, and cross-linking between map and timeline.
+            </p>
+            <div class="author-card-tags">
+              <span class="author-pill"><i data-lucide="check-circle-2"></i> Geospatial Atlas</span>
+              <span class="author-pill"><i data-lucide="check-circle-2"></i> Web Integration</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic Assignment Declaration -->
+      <div class="academic-note-box">
+        <div class="academic-icon"><i data-lucide="graduation-cap"></i></div>
+        <div class="academic-text">
+          <h4>Academic Assignment Declaration</h4>
+          <p>
+            This interactive web portal fulfills the curriculum requirements for <strong>Course Learning Assessment I (CLA-I)</strong>, targeting <strong>Course Outcome 1 (CO1)</strong>. Built and presented collaboratively by <strong>Ayush Kashyap</strong>, <strong>Parishrut Singh</strong>, and <strong>Sai Harshith Moluguri</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ARTIFACT DETAIL MODAL ==================== -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" style="display:none;">
+    <div class="modalbox">
+      <button class="close-btn" id="closeModalBtn" aria-label="Close details modal" onclick="closeModal()">
+        <i data-lucide="x"></i>
+      </button>
+
+      <div class="modal-grid">
+        <div class="modal-artwork-pane">
+          <div class="modal-art-display" id="martSvg"></div>
+          <div class="modal-location-badge" id="mlocBadge">
+            <i data-lucide="map-pin"></i> <span id="mlocName">Site Location</span>
+          </div>
+          <button class="view-on-map-btn" id="modalMapBtn">
+            <i data-lucide="navigation"></i> View on Geospatial Map
+          </button>
+        </div>
+
+        <div class="modal-info-pane">
+          <div class="modal-meta-row">
+            <span class="modal-badge-year" id="myear"></span>
+            <span class="modal-badge-type" id="mtype"></span>
+          </div>
+
+          <h2 id="mtitle" class="modal-title"></h2>
+
+          <div class="tags" id="mtags"></div>
+
+          <div class="modal-section">
+            <h4 class="section-sub"><i data-lucide="file-text"></i> Overview</h4>
+            <p id="mdesc" class="modal-desc"></p>
+          </div>
+
+          <div class="modal-section">
+            <h4 class="section-sub"><i data-lucide="landmark"></i> Historical & Cultural Context</h4>
+            <p id="mcontext" class="modal-text"></p>
+          </div>
+
+          <div class="modal-section highlight-box">
+            <h4 class="section-sub"><i data-lucide="sparkles"></i> Why It Matters in Art History</h4>
+            <p id="mwhy" class="modal-text"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <span class="brand-title">Indian Art History Interactive Portal</span>
+        <p class="footer-desc">An interactive synthesis of timeline and geospatial art history, built for CLA-I Assignment • CO1.</p>
+      </div>
+      <div class="footer-credits">
+        <p><strong>Developed & Presented by:</strong></p>
+        <p class="team-names">Ayush Kashyap &bull; Parishrut Singh &bull; Sai Harshith Moluguri</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        &copy; 2026 Academic Assignment Portal &bull; CLA-I &bull; Course Outcome 1
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Application JS -->
+  <script src="app.js"></script>
+</body>
+</html>
